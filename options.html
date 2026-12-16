@@ -1,0 +1,222 @@
+<meta charset="utf-8">
+<title>Squint — Settings</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font: 700 22px/1.4 var(--serif); }
+  h2 { margin-top: 36px; font: 700 16px/1.5 var(--serif); }
+  .inline { display: flex; gap: 8px; align-items: center; }
+  .inline > * { flex: 1; }
+  .inline > button { flex: 0 0 auto; }
+  .field-row { display: flex; gap: 24px; }
+  .field-row > div { flex: none; }
+  .subtle { font-weight: 400; }
+  .prompt-head { display: flex; align-items: center; gap: 10px; margin: 20px 0 5px; }
+  #save-bar {
+    position: sticky; bottom: 0; padding: 14px 0;
+    background: var(--paper); border-top: 1px dashed var(--edge);
+    display: flex; gap: 12px; align-items: center;
+  }
+  #status { color: var(--ok); font: italic 13px/1.5 var(--serif); }
+  #status.error { color: var(--danger); }
+  #animationSpeedValue { flex: 0 0 3em; text-align: right; font-variant-numeric: tabular-nums; }
+  #animationSpeed { padding: 0; accent-color: var(--ink); }
+  .narrow { width: 110px; }
+  .custom-mode { margin-bottom: 6px; }
+  .custom-mode .c-emoji { width: 56px; flex: 0 0 auto; text-align: center; }
+  .custom-mode .c-title { flex: 1; }
+  .custom-mode .c-color { width: 46px; align-self: stretch; height: auto; flex: 0 0 auto; padding: 3px; cursor: pointer; }
+  #add-mode { margin: 10px 0 28px; }
+  /* Per-provider setup notes and links, under the Provider select. */
+  .guide {
+    margin: 8px 0 2px; padding: 9px 12px;
+    background: var(--field); border: 1px dashed var(--edge); border-radius: 8px;
+    font: 13px/1.55 var(--serif); color: var(--ink);
+  }
+  .guide:empty { display: none; }
+  .guide p { margin: 0 0 4px; }
+  .guide code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--paper); padding: 0 4px; border-radius: 3px; }
+  .guide .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font: 600 12px/1.5 var(--sans); }
+  #keyRow[hidden], #baseUrlRow[hidden] { display: none; }
+
+  /* Provider pills: the highlighter chips from theme.css, as a radio group. */
+  .pills { display: flex; flex-wrap: wrap; gap: 7px 6px; margin: 2px 0 4px; }
+  .pills .chip { font-size: 12.5px; padding: 5px 13px; }
+  .pills .chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .endpoint { margin: 6px 2px 0; font: 12px/1.5 var(--sans); color: var(--muted); }
+  .endpoint code { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+
+  /* OpenRouter's key states. */
+  .connected, .connect { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 2px; }
+  .connected[hidden], .connect[hidden], #keyInput[hidden] { display: none; }
+  .connected { padding: 9px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--field); font: 600 13px/1.4 var(--sans); }
+  .connected .ok-mark { color: var(--ok); font-weight: 700; }
+  .connected .dim { color: var(--muted); font-weight: 400; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .connected .small:first-of-type { margin-left: auto; }
+  button.danger-text:hover { color: var(--danger); border-color: var(--danger); }
+  button.linkish { background: none; border: none; padding: 4px 2px; color: var(--muted); font: 500 12.5px/1.4 var(--sans); text-decoration: underline; cursor: pointer; }
+  button.linkish:hover { background: none; color: var(--ink); }
+  #keyInput .small { flex: 0 0 auto; }
+
+  /* Model combobox: a searchable list in place of the browser's datalist. */
+  .combo { position: relative; flex: 1; min-width: 0; }
+  .combo input { padding-right: 32px; }
+  .combo-toggle {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    padding: 2px 8px; background: none; color: var(--muted); font-size: 12px; border-radius: 6px;
+  }
+  .combo-toggle:hover { background: color-mix(in srgb, var(--edge) 35%, transparent); color: var(--ink); }
+  .combo-list {
+    position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px);
+    max-height: 300px; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none;
+    background: var(--field); border: 1px solid var(--edge); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(62,46,20,.16);
+  }
+  .combo-list[hidden] { display: none; }
+  .combo-list .group {
+    position: sticky; top: -4px; z-index: 1; padding: 6px 12px 3px;
+    background: var(--field); font: 700 10.5px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .combo-list [role="option"] {
+    display: flex; align-items: baseline; gap: 10px; padding: 6px 12px; cursor: pointer;
+    font: 13px/1.4 var(--sans); color: var(--ink);
+  }
+  .combo-list [role="option"] .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combo-list [role="option"] .meta { flex: none; font: 11px/1.4 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .combo-list [role="option"][aria-selected="true"], .combo-list [role="option"]:hover { background: color-mix(in srgb, var(--hl) 35%, transparent); }
+  .combo-list [role="option"].current .name { font-weight: 600; }
+  .combo-list mark { background: color-mix(in srgb, var(--hl) 70%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+  .combo-list .empty { padding: 10px 12px; font: italic 12.5px/1.5 var(--serif); color: var(--muted); }
+
+  .advanced { margin-top: 18px; }
+  .advanced > summary { cursor: pointer; font: 700 11px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .advanced > summary:hover { color: var(--ink); }
+  .advanced[open] > summary { margin-bottom: 2px; }
+  .danger-zone { margin-top: 34px; padding-top: 6px; border-top: 1px dashed var(--edge); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+</style>
+
+<h1><span class="wash">Squint</span> 🔍 <span class="subtle">settings</span></h1>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab" role="tab" id="t-prompts" aria-controls="tab-prompts" aria-selected="true">System prompts</button>
+  <button type="button" class="tab" role="tab" id="t-api" aria-controls="tab-api" aria-selected="false">API backend</button>
+  <button type="button" class="tab" role="tab" id="t-history" aria-controls="tab-history" aria-selected="false">History</button>
+  <button type="button" class="tab" role="tab" id="t-motion" aria-controls="tab-motion" aria-selected="false">Motion</button>
+</nav>
+
+<section class="tab-panel" id="tab-prompts" role="tabpanel" aria-labelledby="t-prompts">
+<div id="prompts"></div>
+
+<h2><span class="wash">Custom modes</span> <span class="hint">yours — they show up in the popup and right-click menus</span></h2>
+<div id="custom"></div>
+<button id="add-mode" class="ghost">＋ Add mode</button>
+</section>
+
+<section class="tab-panel" id="tab-api" role="tabpanel" aria-labelledby="t-api" hidden>
+<label id="providerLabel">Provider</label>
+<!-- The select is the state; the pills are what people see and use. -->
+<select id="provider" hidden aria-hidden="true" tabindex="-1"></select>
+<div id="providerPills" class="pills" role="radiogroup" aria-labelledby="providerLabel"></div>
+<div id="providerGuide" class="guide"></div>
+<p id="endpointLine" class="endpoint" hidden></p>
+
+<div id="baseUrlRow">
+  <label for="baseUrl">Base URL <span class="hint" id="baseUrlHint"></span></label>
+  <input id="baseUrl" spellcheck="false" placeholder="https://your-server/v1">
+</div>
+
+<div id="keyRow">
+  <label for="apiKey">API key <span class="hint" id="apiKeyHint"></span></label>
+  <!-- OpenRouter, once it has a key: say so, rather than show a row of dots. -->
+  <div id="orConnected" class="connected" hidden>
+    <span class="ok-mark" aria-hidden="true">✓</span>
+    <span>Connected <span class="dim" id="orKeyTail"></span></span>
+    <button type="button" class="small" id="orReplace">Replace key</button>
+    <button type="button" class="small danger-text" id="orDisconnect">Disconnect</button>
+  </div>
+  <div id="orConnect" class="connect" hidden>
+    <button type="button" id="connectOpenRouter">Connect with OpenRouter</button>
+    <button type="button" class="linkish" id="orPaste">or paste a key</button>
+  </div>
+  <div id="keyInput" class="inline">
+    <input id="apiKey" type="password" spellcheck="false" autocomplete="off">
+    <button type="button" class="small" id="showKey" aria-pressed="false">Show</button>
+  </div>
+  <p class="hint">Stored unencrypted on this device and never synced. Use a scoped or budget-capped key, not your main one.</p>
+</div>
+
+<label for="model">Model</label>
+<div class="inline">
+  <div class="combo">
+    <input id="model" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="modelList"
+           placeholder="Detect models, or type a model id" spellcheck="false" autocomplete="off">
+    <button type="button" class="combo-toggle" id="modelToggle" tabindex="-1" aria-label="Show models">▾</button>
+    <ul id="modelList" class="combo-list" role="listbox" hidden></ul>
+  </div>
+  <button id="detect" class="ghost">Detect models</button>
+</div>
+<p id="maxTokensHint" class="hint"></p>
+
+<details class="advanced">
+  <summary>Advanced</summary>
+  <div class="field-row">
+    <div>
+      <label for="temperature">Temperature</label>
+      <input id="temperature" type="number" min="0" max="2" step="0.1" class="narrow">
+    </div>
+    <div>
+      <label for="maxChars">Max input chars <span class="hint">0 = no limit</span></label>
+      <input id="maxChars" type="number" min="0" step="1000" class="narrow">
+    </div>
+    <div>
+      <label for="maxTokens">Max output tokens <span class="hint">0 = leave the field out</span></label>
+      <input id="maxTokens" type="number" min="0" step="256" class="narrow" aria-describedby="maxTokensHint">
+    </div>
+  </div>
+</details>
+
+<div class="danger-zone">
+  <label>Saved data</label>
+  <p class="hint">Remove every saved API key — for all providers — along with your custom modes and prompt edits. History, motion settings, and each provider's URL and model are kept.</p>
+  <button id="purge" class="ghost danger">Remove saved keys &amp; modes</button>
+</div>
+</section>
+
+<section class="tab-panel" id="tab-history" role="tabpanel" aria-labelledby="t-history" hidden>
+<label class="toggle"><input id="keepHistory" type="checkbox" aria-describedby="keepHistoryHint"><span class="track"><span class="knob"></span></span>Record squints on this device</label>
+<p id="keepHistoryHint" class="hint">Keeps each run — page, passage, result, and usage — in local extension storage. Never uploaded anywhere. Turning this off stops new recording; it does not delete what is already stored. <a id="open-history" href="#">Open history</a></p>
+
+<label class="toggle"><input id="hideQuizAnswers" type="checkbox" aria-describedby="hideQuizAnswersHint"><span class="track"><span class="knob"></span></span>Hide past quiz answers in history</label>
+<p id="hideQuizAnswersHint" class="hint">Show a quiz's questions on the history page without your answers, the verdicts, or which choice was right — so you can test yourself on it again. Attempts and your average score are still shown.</p>
+
+<label for="historyMax">Squints to keep <span class="hint">0 = keep everything</span></label>
+<input id="historyMax" type="number" min="0" step="100" class="narrow" aria-describedby="historyMaxHint">
+<p id="historyMaxHint" class="hint">Oldest runs are dropped once you pass this. Each run stores its full input text, so a large number on pages you squint at whole can add up.</p>
+
+<label class="toggle"><input id="restoreSquints" type="checkbox" aria-describedby="restoreSquintsHint"><span class="track"><span class="knob"></span></span>Bring squints back when I revisit a page</label>
+<p id="restoreSquintsHint" class="hint">Past squints reappear as chips, re-anchored to their passage when the text is still there.</p>
+
+<label class="toggle"><input id="restoreQuizAnswers" type="checkbox" aria-describedby="restoreQuizAnswersHint"><span class="track"><span class="knob"></span></span>Refill my last quiz answers</label>
+<p id="restoreQuizAnswersHint" class="hint">A restored quiz comes back graded, showing the attempt you last made. Switch this off to get the questions back blank instead. Either way, answering again is kept as another attempt — nothing is overwritten. Needs <em>Bring squints back</em> above.</p>
+</section>
+
+<section class="tab-panel" id="tab-motion" role="tabpanel" aria-labelledby="t-motion" hidden>
+<label for="animationSpeed">Animation speed</label>
+<div class="inline">
+  <input id="animationSpeed" type="range" min="0.5" max="1.5" step="0.05" value="1" aria-describedby="animationSpeedHint">
+  <output id="animationSpeedValue" for="animationSpeed">1×</output>
+</div>
+<p id="animationSpeedHint" class="hint">0.5× slower · 1× default · 1.5× faster. Controls card transitions, scrolling to text, and chip movement.</p>
+
+<label class="toggle"><input id="reduceMotion" type="checkbox" aria-describedby="reduceMotionHint"><span class="track"><span class="knob"></span></span>Reduce motion</label>
+<p id="reduceMotionHint" class="hint">Keep a top-aligned stack in a fixed order, without animated movement or scrolling to text. Your system’s reduced-motion preference is also respected.</p>
+</section>
+
+<div id="save-bar">
+  <button id="save">Save</button>
+  <span id="status"></span>
+</div>
+
+<script type="module" src="options.js"></script>

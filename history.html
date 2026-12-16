@@ -1,0 +1,361 @@
+<meta charset="utf-8">
+<title>Squint · History</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root { --paper-deep: #efe7d6; --paper-card: #f7f2e7; --faint: #a89b85; }
+  body {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 22px 72px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--edge);
+  }
+  h1 { margin: 0; font: 700 21px/1.3 var(--serif); letter-spacing: .02em; }
+  .sub { font: 500 11px/1.6 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  .bar { display: flex; gap: 10px; align-items: center; margin: 16px 0 22px; }
+  #q {
+    flex: 1;
+    padding: 8px 12px;
+    font: 400 13.5px/1.5 var(--sans);
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--edge);
+    border-radius: 7px;
+  }
+  #q:focus { outline: 2px solid color-mix(in srgb, var(--hl) 70%, transparent); outline-offset: 1px; }
+  button.plain {
+    padding: 7px 13px;
+    font: 600 12px/1.4 var(--sans);
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--edge);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  button.plain:hover { background: var(--paper); }
+  button.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+  .page {
+    margin-bottom: 26px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--edge);
+  }
+  .page:last-child { border-bottom: 0; }
+  .page-hd { display: flex; align-items: baseline; gap: 9px; margin-bottom: 9px; }
+  .page-hd h2 {
+    margin: 0;
+    font: 600 15px/1.45 var(--serif);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .page-hd a { color: inherit; text-decoration: none; }
+  .page-hd a:hover { text-decoration: underline; }
+  .host {
+    flex: none;
+    font: 500 10.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+  }
+  .count { flex: none; margin-left: auto; font: 500 11px/1.6 var(--sans); color: var(--muted); }
+
+  /* Same design language as the in-page card (content.js): the mode is a
+     skewed highlighter swatch, not a coloured border, and the input text sits
+     in a "sent text" dropdown. --hl is set per row to the mode's colour. */
+  .run {
+    --hl: #ffe86b;
+    margin-bottom: 6px;
+    background:
+      radial-gradient(ellipse at 18% -4%, rgba(255,255,255,.55), transparent 55%),
+      var(--paper-card);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(62,46,20,.09);
+  }
+  .run[open] { box-shadow: 0 2px 6px rgba(62,46,20,.16); }
+  .run > summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+  }
+  .run[open] > summary { border-bottom: 1px solid var(--edge); }
+  .run > summary::-webkit-details-marker { display: none; }
+  .run > summary::marker { content: ''; }
+  .chev { flex: none; font-size: 9px; color: var(--faint); transform: rotate(-90deg); transition: transform .15s ease; }
+  .run[open] .chev { transform: none; }
+  .pg {
+    display: flex; flex: none; width: 22px; height: 20px; box-sizing: border-box;
+    align-items: center; justify-content: center; border-radius: 5px;
+    background: color-mix(in srgb, var(--hl) 62%, transparent); color: var(--ink);
+  }
+  .mark {
+    position: relative; z-index: 0; flex: none; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 700 12px/1.6 var(--sans); letter-spacing: .13em; text-transform: uppercase;
+    padding: 2px 10px;
+  }
+  .mark::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--hl); opacity: .62;
+    border-radius: .5em 1em .4em .9em / .9em .4em 1em .5em;
+    transform: skewX(-9deg) rotate(-.7deg);
+  }
+  .ttl {
+    flex: 1; min-width: 0; padding-left: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 600 13px/1.5 var(--sans); color: var(--ink);
+  }
+  .when { flex: none; font: 500 10.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+
+  .body { padding: 4px 16px 14px; font: 15.5px/1.65 var(--serif); color: var(--ink); }
+  .body p { margin: 9px 0; }
+  .body strong {
+    font-weight: 600;
+    background: color-mix(in srgb, var(--hl) 55%, transparent);
+    padding: 0 .18em; margin: 0 -.04em;
+    border-radius: .35em .6em .3em .55em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .body h3 {
+    display: table; margin: 16px 0 6px; padding-bottom: 2px;
+    font: 700 11.5px/1.6 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+    border-bottom: 3px solid color-mix(in srgb, var(--hl) 75%, transparent);
+  }
+  .body ul, .body ol { margin: 6px 0; padding-left: 4px; list-style: none; }
+  .body li { position: relative; padding-left: 18px; margin: 4px 0; }
+  .body ul li::before {
+    content: ''; position: absolute; left: 1px; top: .5em;
+    width: 10px; height: 7px; background: var(--hl);
+    border-radius: 2px 5px 3px 5px; transform: skewX(-14deg);
+  }
+  .body ol { counter-reset: n; }
+  .body ol li { counter-increment: n; padding-left: 22px; }
+  .body ol li::before {
+    content: counter(n) '.'; position: absolute; left: 0; top: .18em;
+    font: 700 11px/1.6 var(--sans); color: var(--muted);
+  }
+  .body code {
+    background: var(--paper-deep); border: 1px solid #e2d7bf;
+    padding: 1px 5px; border-radius: 4px;
+    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .body pre {
+    background: var(--paper-deep); border: 1px solid #e2d7bf;
+    padding: 10px; border-radius: 8px; overflow-x: auto; margin: 9px 0;
+  }
+  .body pre code { background: none; border: none; padding: 0; }
+
+  /* Quiz view — structured, not markdown. Mirrors the card's quiz styling. */
+  /* Prefixed with .body throughout: the card's markdown rules (.body ul li,
+     .body li) are more specific than a bare .qv-* selector and would otherwise
+     win, turning the choice markers into highlighter bullets. */
+  .body .qv { margin: 0 0 18px; }
+  .body .qv:last-child { margin-bottom: 4px; }
+  .body .qv-q {
+    display: flex; gap: 9px; align-items: baseline;
+    font: 600 14.5px/1.5 var(--serif); color: var(--ink);
+  }
+  .body .qv-n {
+    flex: none; min-width: 1.1em; text-align: right;
+    font: 700 11px/1.6 var(--sans); color: var(--muted);
+  }
+  .body .qv-choices { list-style: none; margin: 6px 0 0; padding: 0 0 0 calc(1.1em + 9px); }
+  .body .qv-choices li {
+    position: relative; margin: 2px 0; padding: 3px 9px 3px 24px;
+    border-radius: 7px; font: 14px/1.5 var(--serif);
+  }
+  .body .qv-choices li::before {
+    content: ''; position: absolute; left: 7px; top: .62em;
+    width: 8px; height: 8px; box-sizing: border-box;
+    background: none; transform: none;
+    border: 1.5px solid var(--edge); border-radius: 50%;
+  }
+  .body .qv-choices li.is-picked::before { border-color: var(--ink); background: var(--ink); }
+  .body .qv-choices li.is-right { background: color-mix(in srgb, var(--hl) 34%, transparent); }
+  .body .qv-choices li.is-right::after {
+    content: 'correct answer'; margin-left: 9px;
+    font: 700 9.5px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .body .pending-note { font-style: italic; color: var(--muted); }
+  .body .qv-blank {
+    margin: 6px 0 0 calc(1.1em + 9px);
+    font: 600 10px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--faint);
+  }
+  .body .qv-ans {
+    margin: 6px 0 0 calc(1.1em + 9px); padding: 6px 10px;
+    background: var(--paper-deep); border: 1px solid #e2d7bf; border-radius: 8px;
+    font: 13.5px/1.5 var(--serif);
+  }
+  .body .qv-ans b {
+    display: block; margin-bottom: 2px;
+    font: 700 9.5px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .body .verdict { margin: 7px 0 0 calc(1.1em + 9px); font: 13.5px/1.5 var(--serif); }
+  .body .vb {
+    font: 700 11px/1.6 var(--sans); letter-spacing: .08em; text-transform: uppercase;
+    padding: 1px 7px; margin-right: 5px; border-radius: .5em .9em .4em .8em; white-space: nowrap;
+  }
+  .body .v-correct .vb { background: rgba(168,230,161,.7); }
+  .body .v-partial .vb { background: rgba(255,232,107,.75); }
+  .body .v-incorrect .vb { background: rgba(255,157,176,.65); }
+
+  .sent { padding: 0 16px; }
+  .sent > summary {
+    cursor: pointer; padding: 7px 0;
+    font: 600 10.5px/1.6 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--faint);
+  }
+  .sent > summary:hover { color: var(--ink); }
+  .sent > summary::marker { color: var(--faint); }
+  .sent-body {
+    max-height: 180px; overflow-y: auto; margin: 0 0 10px;
+    padding: 8px 10px; white-space: pre-wrap;
+    background: var(--paper-deep); border: 1px solid #e2d7bf; border-radius: 8px;
+    font: 12px/1.5 var(--serif); color: var(--muted);
+    scrollbar-width: thin; scrollbar-color: #cbbfa5 transparent;
+    overscroll-behavior: contain;
+  }
+  .score {
+    margin: 0 16px 10px; padding-top: 8px; border-top: 1px dashed var(--edge);
+    font: 700 12px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase;
+  }
+  /* Right-aligned, revealed on hover, overlaying the timestamp rather than
+     resizing the row — the same move the in-page chips make. */
+  .acts {
+    position: absolute; right: 10px; top: 50%;
+    display: flex; align-items: center; gap: 2px;
+    transform: translateY(-50%);
+    padding-left: 22px;
+    background: linear-gradient(to right, transparent, var(--paper-card) 20px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .12s ease;
+  }
+  /* Hover for the mouse, :focus-visible for the keyboard. Not
+     `summary:focus-within`: a summary is focused by the click that collapses
+     the row, which left the actions stuck on afterwards. Scoping the rule to
+     .acts keeps keyboard access without the summary's own focus counting. */
+  .run > summary:hover .acts,
+  .acts:focus-within { opacity: 1; pointer-events: auto; }
+  @media (hover: none) { .acts { opacity: 1; pointer-events: auto; } }
+  .acts button {
+    all: unset; cursor: pointer; padding: 3px 8px; border-radius: 6px;
+    min-height: 17px; display: inline-flex; align-items: center; justify-content: center;
+    font: 500 12px/1.4 var(--sans); color: var(--muted);
+  }
+  .acts button svg { display: block; }
+  .acts button:hover { background: rgba(62,46,20,.09); color: var(--ink); }
+  .acts button.del:hover { background: rgba(255,157,176,.45); color: var(--ink); }
+  .ft {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 1px 14px; justify-content: space-between;
+    margin: 0 16px; padding: 9px 0; /* symmetric — see content.js .ft */
+    border-top: 1px dashed var(--edge);
+    font: 500 10.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--faint);
+  }
+  .ft-cost, .ft-who { white-space: nowrap; }
+  .ft-who { opacity: .85; }
+
+  #empty { padding: 48px 0; text-align: center; color: var(--muted); font: 400 14px/1.7 var(--serif); }
+  #empty code { font-size: 12.5px; }
+
+  /* --- Usage tab. Numbers, not charts: stat tiles for the headline figures,
+     tables for the breakdowns, a meter for the OpenRouter credit limit. --- */
+  .periods { margin-top: 18px; }
+  .period[aria-pressed="true"] { background: color-mix(in srgb, var(--hl) 55%, var(--field)); border-color: var(--ink); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+  .kpi {
+    padding: 11px 13px 12px; border: 1px solid var(--edge); border-radius: 10px;
+    background: var(--paper-card);
+  }
+  .kpi .label { font: 500 12px/1.4 var(--sans); color: var(--muted); }
+  /* Proportional figures on standalone values; tabular only in columns. */
+  .kpi .value { margin-top: 4px; font: 600 24px/1.15 var(--sans); color: var(--ink); }
+  .kpi .note { margin-top: 3px; font: 400 11px/1.4 var(--sans); color: var(--muted); }
+  .coverage { margin: 12px 2px 0; font: italic 12.5px/1.5 var(--serif); color: var(--muted); }
+  h2.section { margin: 26px 0 8px; font: 600 15px/1.4 var(--serif); }
+  table.usage { width: 100%; border-collapse: collapse; font: 13px/1.45 var(--sans); }
+  table.usage:empty { display: none; }
+  table.usage th {
+    text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--edge);
+    font: 600 11px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  }
+  table.usage td { padding: 7px 10px; border-bottom: 1px dashed var(--edge); vertical-align: baseline; }
+  table.usage tr:last-child td { border-bottom: 0; }
+  table.usage .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.usage .dim { color: var(--muted); font-size: 11.5px; }
+  table.usage .unknown { color: var(--faint); }
+  .acct { margin-top: 22px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 10px; background: var(--paper-card); }
+  .acct-hd { display: flex; align-items: baseline; justify-content: space-between; }
+  .acct h2 { margin: 0; font: 600 14px/1.4 var(--serif); }
+  .acct .figs { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; font: 13px/1.5 var(--sans); }
+  .acct .figs b { font-weight: 600; }
+  .acct .err { color: var(--danger); font: italic 13px/1.5 var(--serif); margin-top: 6px; }
+  /* Meter: the fill carries how much is spent; the track is a lighter step of
+     the same hue, so the whole bar reads as one quantity. */
+  .meter { margin-top: 10px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+  .meter > span { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
+  .meter.low > span { background: var(--danger); }
+  .meter-cap { margin-top: 5px; font: 12px/1.4 var(--sans); color: var(--muted); }
+</style>
+
+<header>
+  <h1><span class="wash">Squint</span> · history</h1>
+  <span class="sub" id="tally"></span>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab" role="tab" id="t-squints" aria-controls="tab-squints" aria-selected="true">Squints</button>
+  <button type="button" class="tab" role="tab" id="t-usage" aria-controls="tab-usage" aria-selected="false">Usage</button>
+</nav>
+
+<section class="tab-panel" id="tab-squints" role="tabpanel" aria-labelledby="t-squints">
+<div class="bar">
+  <input id="q" type="search" placeholder="Filter by page, mode, or title…" autocomplete="off">
+  <button class="plain" id="expand-all">Expand all</button>
+  <button class="plain danger" id="clear">Clear history</button>
+</div>
+
+<div id="list"></div>
+<div id="empty" hidden>
+  Nothing here yet. Squint at something and it will show up.<br>
+  Recording can be turned off in <code>Settings → History</code>.
+</div>
+</section>
+
+<section class="tab-panel" id="tab-usage" role="tabpanel" aria-labelledby="t-usage" hidden>
+<div class="bar periods" role="group" aria-label="Period">
+  <button class="plain period" data-days="7">Last 7 days</button>
+  <button class="plain period" data-days="30">Last 30 days</button>
+  <button class="plain period" data-days="0">All time</button>
+</div>
+
+<div class="kpis" id="kpis"></div>
+<p class="coverage" id="coverage"></p>
+
+<section class="acct" id="openrouter" hidden>
+  <div class="acct-hd">
+    <h2>OpenRouter account</h2>
+    <button class="plain" id="orRefresh">Refresh</button>
+  </div>
+  <div id="orBody"></div>
+</section>
+
+<h2 class="section">By model</h2>
+<table class="usage" id="byModel"></table>
+<h2 class="section">By mode</h2>
+<table class="usage" id="byMode"></table>
+<p class="coverage" id="usageEmpty" hidden>No finished squints in this period.</p>
+</section>
+
+<script type="module" src="history.js"></script>

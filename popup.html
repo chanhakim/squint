@@ -1,0 +1,61 @@
+<meta charset="utf-8">
+<title>Squint</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { width: 272px; padding: 14px; }
+  h1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--edge);
+    font: 700 15px/1.4 var(--serif);
+    letter-spacing: 0.02em;
+  }
+  #chips {
+    display: flex; flex-wrap: wrap; gap: 7px 6px;
+    margin-bottom: 12px;
+  }
+  /* Each mode is the button: clicking one squints at once. */
+  #chips .chip { transition: background 0.12s, transform 0.12s; }
+  #chips .chip:hover:not(:disabled) { border-color: var(--ink); }
+  #chips .chip:active:not(:disabled) { transform: skewX(-4deg) translateY(1px); }
+  #chips .chip:disabled { opacity: 0.4; cursor: default; }
+  #chips .chip.busy { background: color-mix(in srgb, var(--hl-c, var(--hl)) 72%, transparent); border-color: var(--ink); opacity: 1; }
+  #preview {
+    min-height: 1.6em; /* reserve the line so the async fill doesn't shift layout */
+    font: 600 10.5px/1.6 var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  #status {
+    color: var(--danger);
+    font: italic 12.5px/1.5 var(--serif);
+    margin-top: 8px;
+  }
+  #status:empty { display: none; }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--edge);
+  }
+  footer a { cursor: pointer; font: 600 11px/1 var(--sans); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  #model { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+<h1>
+  <span class="wash">Squint</span>
+</h1>
+<div id="chips"></div>
+<div id="preview"></div>
+<div id="status"></div>
+<footer>
+  <span id="model" class="mono" title="Current model"></span>
+  <span><a id="history">🕮 History</a> &nbsp; <a id="settings">⚙ Settings</a></span>
+</footer>
+<script type="module" src="popup.js"></script>

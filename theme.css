@@ -1,0 +1,278 @@
+/* Squint 🔍 — paper & highlighter theme (popup + options; overlay has its own copy in content.js) */
+:root {
+  --paper: #f7f2e7;
+  --field: #fffdf6;
+  --edge: #d9cfba;
+  --ink: #2a2622;
+  --muted: #6b6357;
+  --hl: #ffe86b;
+  --danger: #b03a3a;
+  --ok: #3d7a3d;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --serif: Charter, "Iowan Old Style", Georgia, serif;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 18% -4%, rgba(255, 255, 255, 0.55), transparent 55%),
+    var(--paper);
+  color: var(--ink);
+  font: 14px/1.6 var(--serif);
+  margin: 0;
+}
+
+/* Highlighter wash behind a word or heading. Set --hl-c to recolor. */
+.wash {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 1px 10px;
+}
+.wash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hl-c, var(--hl));
+  opacity: 0.6;
+  border-radius: 0.5em 1em 0.4em 0.9em / 0.9em 0.4em 1em 0.5em;
+  transform: skewX(-9deg) rotate(-0.7deg);
+}
+
+label {
+  display: block;
+  margin: 14px 0 4px;
+  font: 700 11px/1.6 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.hint {
+  color: var(--muted);
+  font: italic 12px/1.5 var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: 6px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font: 13.5px/1.5 var(--serif);
+}
+textarea {
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  resize: vertical;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--hl) 70%, transparent);
+  outline-offset: 1px;
+}
+
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 13px/1.5 var(--sans);
+}
+button:hover { background: #443d35; }
+button.ghost {
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+button.ghost:hover { background: rgba(62, 46, 20, 0.08); }
+button.small {
+  padding: 3px 10px;
+  font-size: 11.5px;
+  background: transparent;
+  border: 1px solid var(--edge);
+  color: var(--muted);
+}
+button.small:hover { background: rgba(62, 46, 20, 0.06); color: var(--ink); }
+
+/* Mode chip: highlighter-swatch pill. Set --hl-c per mode.
+   Base chips are static labels; add .pick for clickable ones. */
+.chip {
+  display: inline-block;
+  padding: 4px 11px;
+  cursor: default;
+  user-select: none;
+  font: 600 12px/1.6 var(--sans);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--hl-c, var(--hl)) 38%, transparent);
+  border: 1.5px solid transparent;
+  border-radius: 0.6em 1.1em 0.5em 1em / 1em 0.5em 1.1em 0.6em;
+  transform: skewX(-4deg);
+}
+.chip.pick { cursor: pointer; }
+.chip.pick:hover { background: color-mix(in srgb, var(--hl-c, var(--hl)) 55%, transparent); }
+.chip.on {
+  background: color-mix(in srgb, var(--hl-c, var(--hl)) 72%, transparent);
+  border-color: var(--ink);
+}
+
+/* Toggle: the track is a highlighter swipe that fills in when switched on.
+   Hand-drawn radii and a slight skew, matching .wash and .chip. Set --hl-c to
+   recolor. The native checkbox stays in the DOM (focus, keyboard, forms) but is
+   visually replaced — note the global `input` rule above would otherwise style
+   a checkbox as a full-width text field. */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 16px 0 4px;
+  cursor: pointer;
+  user-select: none;
+  font: 600 13px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.toggle > input[type='checkbox'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.toggle .track {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 42px;
+  height: 22px;
+  background: var(--field);
+  border: 1.5px solid var(--ink);
+  border-radius: 0.7em 1.2em 0.6em 1.1em / 1.1em 0.6em 1.2em 0.7em;
+  transform: skewX(-5deg);
+  transition: background 0.18s ease;
+}
+.toggle .track::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 1.5px;
+  background: var(--hl-c, var(--hl));
+  border-radius: inherit;
+  opacity: 0;
+  transform: scaleX(0.15);
+  transform-origin: left center;
+  transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toggle .knob {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 2.5px;
+  width: 13px;
+  height: 13px;
+  margin-top: -6.5px;
+  background: var(--ink);
+  border-radius: 0.4em 0.7em 0.35em 0.6em / 0.6em 0.35em 0.7em 0.4em;
+  transform: skewX(5deg);
+  transition: left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toggle:hover .track { background: color-mix(in srgb, var(--hl) 20%, var(--field)); }
+.toggle > input:checked + .track::before { opacity: 0.85; transform: scaleX(1); }
+.toggle > input:checked + .track .knob { left: 23px; }
+.toggle > input:focus-visible + .track {
+  outline: 2px solid color-mix(in srgb, var(--hl) 70%, transparent);
+  outline-offset: 2px;
+}
+.toggle > input:disabled + .track { opacity: 0.45; }
+/* A toggle whose parent setting is off: dimmed, and its hint with it. */
+.toggle.off { color: var(--muted); cursor: default; }
+.toggle.off + .hint { opacity: 0.55; }
+.toggle > input:disabled ~ * { cursor: default; }
+/* Line the explanation up under the label text, not under the track. */
+.toggle + .hint { display: block; margin: 0 0 4px 53px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle .track::before,
+  .toggle .knob { transition: none; }
+}
+
+/* Tabs: torn paper tabs along a rule. The selected one carries the
+   highlighter wash that .wash and .chip use. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 22px 0 4px;
+  border-bottom: 1px solid var(--edge);
+}
+.tab {
+  position: relative;
+  z-index: 0;
+  padding: 7px 14px 9px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  color: var(--muted);
+  font: 600 12.5px/1.6 var(--sans);
+  letter-spacing: 0.03em;
+}
+.tab:hover { background: none; color: var(--ink); }
+.tab::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px 2px 5px;
+  background: var(--hl-c, var(--hl));
+  opacity: 0;
+  border-radius: 0.5em 1em 0.4em 0.9em / 0.9em 0.4em 1em 0.5em;
+  transform: skewX(-9deg) rotate(-0.7deg);
+  transition: opacity 0.14s ease;
+}
+.tab:hover::before { opacity: 0.22; }
+.tab[aria-selected='true'] { color: var(--ink); }
+.tab[aria-selected='true']::before { opacity: 0.6; }
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+}
+.tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--hl) 70%, transparent);
+  outline-offset: -2px;
+}
+.tab-panel[hidden] { display: none; }
+.tab-panel > :first-child { margin-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab::before { transition: none; }
+}
+
+input[readonly] {
+  background: color-mix(in srgb, var(--edge) 22%, var(--field));
+  color: var(--muted);
+  cursor: default;
+}
+input[readonly]:focus { outline-style: dashed; }
+
+.hint.warn { color: var(--danger); font-style: normal; font-weight: 600; }
+
+.mono {
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+a { color: var(--ink); }

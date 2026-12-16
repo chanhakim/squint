@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Squint",
+  "version": "1.0.0",
+  "minimum_chrome_version": "111",
+  "description": "Squint 🔍 at confusing text: simplify it, detect corpo-speak, summarize — using your own LLM backend.",
+  "homepage_url": "https://github.com/chanhakim/squint",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "optional_permissions": [
+    "identity"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Squint",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "readability.js",
+        "turndown.js",
+        "turndown-gfm.js",
+        "anchors.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "run-default": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Simplify selection (or whole page if nothing is selected)"
+    }
+  }
+}
