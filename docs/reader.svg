@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 362" fill="#171715">
+<defs>
+<filter id="ink" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.6"/></filter>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><circle r="1.1" cx="2" cy="2"/></pattern>
+<g id="eye"><ellipse rx="40" ry="55" fill="white" stroke="#171715" stroke-width="5"/><ellipse cx="8" cy="19" rx="20" ry="32"/><circle cx="15" cy="5" r="5" fill="white"/></g>
+<g id="page" stroke="#171715" stroke-linejoin="round">
+<path d="M250 341 Q180 300 54 294 L28 130 Q152 129 250 183Z" stroke-width="6"/>
+<path d="M250 332 Q192 290 62 280 L40 119 Q172 120 250 178Z" fill="white" stroke-width="3"/>
+<path d="M250 326 Q175 279 68 272 L48 110 Q158 108 250 178Z" fill="white" stroke-width="2"/>
+<path d="M250 323 Q183 271 75 263 L59 95 Q166 103 250 178Z" fill="white" stroke-width="4"/>
+<path d="M250 322Q239 277 224 160L250 179Z" fill="url(#dots)" stroke="none"/>
+</g>
+<g id="lines" stroke="#171715" stroke-linecap="round" stroke-width="4" fill="none">
+<path d="M90 141q65 10 126 51M92 158q67 11 112 42M94 176q60 9 124 49M96 194q65 8 110 37M98 212q68 10 124 44M100 230q37 4 70 18"/>
+</g>
+<g id="hand" stroke="#171715" stroke-linejoin="round" stroke-width="4" fill="white"><path d="M51 259 C9 260 1 202 35 191 C76 177 83 202 52 211 C92 198 97 225 62 231 C99 224 87 249 51 259Z"/><path d="M52 211l-15 5m25 15-15 4" stroke-linecap="round"/></g>
+</defs>
+<g filter="url(#ink)">
+<path fill="#ffdb39" d="M99 185C92 91 161 21 245 22S407 78 404 183L259 264Z"/>
+<path d="M101 163Q105 72 199 38Q129 78 138 175Z" fill="url(#dots)"/>
+<use href="#eye" transform="translate(208 112) rotate(-12)"/><use href="#eye" transform="translate(293 111) rotate(11)"/>
+<path d="M183 52q13-15 27-9m79 0q17-6 30 10M75 65 42 39m48 6L79 19m332 54 38-21m-50-1 17-29" fill="none" stroke="#171715" stroke-width="6" stroke-linecap="round"/>
+<use href="#page"/><use href="#page" transform="translate(500) scale(-1 1)"/>
+<path d="M85 166q71 12 140 52l-6 19q-59-39-136-52zM272 184q55-38 142-54l5 18q-85 16-142 54zM278 247q63-35 127-44l4 19q-66 9-130 44z" fill="#ffdb39"/>
+<use href="#lines"/><use href="#lines" transform="translate(500) scale(-1 1)"/>
+<use href="#hand"/><use href="#hand" transform="translate(500 -13) scale(-1 1)"/>
+</g></svg>

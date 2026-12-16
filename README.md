@@ -1,4 +1,4 @@
-# Squint
+# <img src="./docs/reader.svg" width="68" align="center" alt=""> Squint
 
 A Chrome extension for reading with an AI model you choose. Highlight a passage to ask for a glossary, summary, simpler wording, or a quiz.
 
